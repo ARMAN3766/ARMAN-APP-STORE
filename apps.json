@@ -1,0 +1,24 @@
+{
+  "apps": [
+    {
+      "id": "video-downloader",
+      "name": "Video Downloader",
+      "version": "1.0.0",
+      "size": "47.3 MB",
+      "category": "Video",
+      "description": "Your Video Downloader Android application.",
+      "icon": "./video.png",
+      "downloadUrl": "https://github.com/ARMAN3766/VideoDownloader/releases/latest/download/app-debug.apk"
+    },
+    {
+      "id": "photo-editor",
+      "name": "Photo Editor",
+      "version": "",
+      "size": "Android",
+      "category": "Photo",
+      "description": "Add this application when its APK is ready.",
+      "icon": "./icon-192.png",
+      "downloadUrl": ""
+    }
+  ]
+}
