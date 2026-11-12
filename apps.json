@@ -3,22 +3,30 @@
     {
       "id": "video-downloader",
       "name": "Video Downloader",
+      "icon": "video-downloader-icon.svg",
+      "description": {
+        "en": "Download videos to your phone quickly and easily with a simple, clean interface.",
+        "bn": "সহজ ও পরিচ্ছন্ন ইন্টারফেসে দ্রুত ভিডিও ডাউনলোড করুন।"
+      },
       "version": "1.0.0",
-      "size": "47.3 MB",
-      "category": "Video",
-      "description": "Your Video Downloader Android application.",
-      "icon": "./video.png",
-      "downloadUrl": "https://github.com/ARMAN3766/VideoDownloader/releases/latest/download/app-debug.apk"
-    },
-    {
-      "id": "photo-editor",
-      "name": "Photo Editor",
-      "version": "",
-      "size": "Android",
-      "category": "Photo",
-      "description": "Add this application when its APK is ready.",
-      "icon": "./icon-192.png",
-      "downloadUrl": ""
+      "size": "N/A",
+      "category": "Tools",
+      "developer": "ARMAN",
+      "releaseDate": "2026-11-13",
+      "updateDate": "2026-11-13",
+      "screenshots": [
+        "video-downloader-shot1.svg",
+        "video-downloader-shot2.svg"
+      ],
+      "minAndroid": "5.0",
+      "apk": "https://github.com/ARMAN3766/VideoDownloader/releases/latest/download/app-debug.apk",
+      "changelog": {
+        "en": "- First release in ARMAN APP STORE",
+        "bn": "- ARMAN APP STORE-এ প্রথম রিলিজ"
+      },
+      "available": true,
+      "downloads": 0,
+      "featured": true
     }
   ]
 }

@@ -1,0 +1,133 @@
+/* ARMAN APP STORE - app.js : loads apps.json and renders every page */
+(function () {
+  'use strict';
+  const T = k => I18N.t(k);
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const safe = u => { try { const x = new URL(u, location.href); return /^https?:$/.test(x.protocol) ? x.href : '#'; } catch (e) { return '#'; } };
+  const num = n => Number(n) || 0;
+  const cmp = (a, b) => String(b || '').localeCompare(String(a || ''));
+  const bySort = { latest: (a, b) => cmp(a.updateDate, b.updateDate), popular: (a, b) => num(b.downloads) - num(a.downloads), newest: (a, b) => cmp(a.releaseDate, b.releaseDate) };
+  const EMOJI = { tools: '🛠️', games: '🎮', social: '💬', media: '🎬', productivity: '📋', education: '📚', other: '📦' };
+  const A = window.ARMAN = { apps: [], state: { q: '', cat: '', sort: 'latest' }, esc, safe };
+  const page = document.body.dataset.page;
+  const NEED = ['home', 'apps', 'categories', 'search', 'updates', 'popular', 'details', 'download'];
+  const qs = new URLSearchParams(location.search);
+
+  const catName = c => { const k = 'cat_' + String(c).toLowerCase(); const v = T(k); return v === k ? c : v; };
+  A.catName = catName;
+  const fmt = d => { try { return new Date(d).toLocaleDateString(I18N.lang === 'bn' ? 'bn-BD' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' }); } catch (e) { return d; } };
+  const cats = () => Array.from(new Set(A.apps.map(a => a.category).filter(Boolean)));
+
+  function card(a) {
+    return '<a class="card" href="app-details.html?id=' + encodeURIComponent(a.id) + '">' +
+      '<img class="icon" src="' + esc(a.icon) + '" alt="" width="64" height="64" loading="lazy">' +
+      '<div class="meta"><h3>' + esc(a.name) + '</h3><p>' + esc(catName(a.category)) + '</p>' +
+      '<span class="pill">v' + esc(a.version) + '</span> <span class="pill ghost">' + esc(a.size) + '</span></div></a>';
+  }
+  A.card = card;
+  const fill = (sel, list) => { const el = $(sel); if (el) el.innerHTML = list.map(card).join(''); };
+  const top = (n, f) => A.apps.slice().sort(f).slice(0, n);
+
+  function home() {
+    const f = A.apps.filter(a => a.featured);
+    fill('#featured', f.length ? f : A.apps.slice(0, 6));
+    fill('#latest', top(8, bySort.newest));
+    fill('#updated', top(8, bySort.latest));
+    fill('#popular', top(8, bySort.popular));
+    const c = $('#cats');
+    if (c) c.innerHTML = cats().map(x => '<a class="cat" href="categories.html?cat=' + encodeURIComponent(x) + '"><span aria-hidden="true">' + (EMOJI[x.toLowerCase()] || '📦') + '</span>' + esc(catName(x)) + '</a>').join('');
+  }
+
+  function filtered() {
+    let l = A.apps.slice();
+    if (A.state.cat) l = l.filter(a => a.category === A.state.cat);
+    if (A.state.q && A.search) l = A.search(l, A.state.q);
+    return l.sort(bySort[A.state.sort] || bySort.latest);
+  }
+  function list() {
+    const g = $('#grid'); if (!g) return;
+    const l = filtered();
+    g.innerHTML = l.map(card).join('');
+    const e = $('#empty'); if (e) e.hidden = l.length > 0;
+    const ch = $('#chips');
+    if (ch) {
+      ch.innerHTML = ['<button class="chip' + (A.state.cat ? '' : ' on') + '" data-cat="">' + T('all') + '</button>']
+        .concat(cats().map(c => '<button class="chip' + (A.state.cat === c ? ' on' : '') + '" data-cat="' + esc(c) + '">' + esc(catName(c)) + '</button>')).join('');
+    }
+  }
+  A.rerender = () => { if (['apps', 'categories', 'search', 'updates', 'popular'].includes(page)) list(); };
+
+  function bindList() {
+    A.state.cat = qs.get('cat') || '';
+    A.state.q = qs.get('q') || '';
+    A.state.sort = page === 'popular' ? 'popular' : 'latest';
+    const s = $('#sort'); if (s) { s.value = A.state.sort; s.addEventListener('change', () => { A.state.sort = s.value; list(); }); }
+    const ch = $('#chips');
+    if (ch) ch.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      A.state.cat = b.dataset.cat; list();
+      try { const u = new URL(location.href); if (A.state.cat) u.searchParams.set('cat', A.state.cat); else u.searchParams.delete('cat'); history.replaceState(null, '', u); } catch (x) { /* ignore */ }
+    });
+  }
+
+  function detail() {
+    const el = $('#detail'); if (!el) return;
+    const a = A.apps.find(x => x.id === qs.get('id'));
+    if (!a) { el.innerHTML = '<p class="empty">' + T('d_notfound') + '</p>'; return; }
+    document.title = a.name + ' | ARMAN APP STORE';
+    const rel = A.apps.filter(x => x.id !== a.id && x.category === a.category);
+    const row = (k, v) => '<div><dt>' + T(k) + '</dt><dd>' + v + '</dd></div>';
+    el.innerHTML =
+      '<div class="dhead"><img class="icon xl" src="' + esc(a.icon) + '" alt="" width="96" height="96"><div><h1>' + esc(a.name) + '</h1>' +
+      '<p class="muted">' + esc(a.developer) + '</p><p><span class="pill">v' + esc(a.version) + '</span> <span class="pill ghost">' + esc(a.size) + '</span></p></div></div>' +
+      (a.available === false ? '<p class="note">' + T('d_unavail') + '</p>' : '<a class="btn" href="download.html?id=' + encodeURIComponent(a.id) + '">' + T('d_download') + '</a>') +
+      (a.screenshots && a.screenshots.length ? '<h2>' + T('d_shots') + '</h2><div class="shots">' + a.screenshots.map(s => '<img src="' + esc(s) + '" alt="' + esc(a.name) + '" loading="lazy">').join('') + '</div>' : '') +
+      '<h2>' + T('d_desc') + '</h2><p class="long">' + esc(I18N.pick(a.description)) + '</p>' +
+      '<h2>' + T('d_new') + '</h2><p class="long">' + esc(I18N.pick(a.changelog)) + '</p>' +
+      '<h2>' + T('d_info') + '</h2><dl class="info">' + row('d_version', esc(a.version)) + row('d_size', esc(a.size)) + row('d_android', esc(a.minAndroid) + '+ ') +
+      row('d_dev', esc(a.developer)) + row('d_cat', esc(catName(a.category))) + row('d_released', fmt(a.releaseDate)) + row('d_updated', fmt(a.updateDate)) + row('d_downloads', num(a.downloads).toLocaleString()) + '</dl>' +
+      '<h2>' + T('d_related') + '</h2>' + (rel.length ? '<div class="row">' + rel.map(card).join('') + '</div>' : '<p class="muted">' + T('d_none_related') + '</p>');
+  }
+
+  function download() {
+    const el = $('#dl'); if (!el) return;
+    const a = A.apps.find(x => x.id === qs.get('id'));
+    if (!a) { el.innerHTML = '<p class="empty">' + T('d_notfound') + '</p>'; return; }
+    el.innerHTML =
+      '<div class="dhead"><img class="icon xl" src="' + esc(a.icon) + '" alt="" width="96" height="96"><div><h1>' + esc(a.name) + '</h1><p class="muted">v' + esc(a.version) + ' · ' + esc(a.size) + ' · Android ' + esc(a.minAndroid) + '+</p></div></div>' +
+      (a.available === false ? '<p class="note">' + T('d_unavail') + '</p>' : '<a class="btn" href="' + esc(safe(a.apk)) + '" target="_blank" rel="noopener noreferrer" download>' + T('dl_start') + '</a>') +
+      '<h2>' + T('dl_steps_h') + '</h2><ol class="steps"><li>' + T('dl_s1') + '</li><li>' + T('dl_s2') + '</li><li>' + T('dl_s3') + '</li></ol>' +
+      '<p><a href="app-details.html?id=' + encodeURIComponent(a.id) + '">← ' + esc(a.name) + '</a></p>';
+  }
+
+  function render() {
+    if (page === 'home') home();
+    else if (page === 'details') detail();
+    else if (page === 'download') download();
+    else list();
+  }
+
+  async function init() {
+    if (!NEED.includes(page)) return;
+    const msg = $('#msg');
+    try {
+      const r = await fetch('apps.json', { cache: 'no-cache' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json();
+      A.apps = (Array.isArray(j) ? j : j.apps || []).filter(a => a && a.id && a.name);
+      if (msg) msg.innerHTML = '';
+      if (!['home', 'details', 'download'].includes(page)) bindList();
+      render();
+      document.dispatchEvent(new Event('appsloaded'));
+    } catch (e) {
+      if (msg) {
+        msg.innerHTML = '<p class="empty">' + T('load_error') + '</p><button class="btn sm" id="retry">' + T('retry') + '</button>';
+        $('#retry').addEventListener('click', () => location.reload());
+      }
+    }
+  }
+  document.addEventListener('langchange', () => { if (A.apps.length) { render(); } });
+  document.addEventListener('DOMContentLoaded', init);
+})();
