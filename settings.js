@@ -68,10 +68,10 @@
     if (searchLink) searchLink.addEventListener('click', e => {
       e.preventDefault();
       let overlay = document.getElementById('quick-search-overlay');
-      if (overlay) { const field = overlay.querySelector('input'); if (field) field.focus(); return; }
+      if (overlay) { const field = overlay.querySelector('input'); if (field) { field.focus({ preventScroll: true }); field.select(); } return; }
       overlay = document.createElement('section');
       overlay.id = 'quick-search-overlay'; overlay.className = 'quick-search-overlay';
-      overlay.innerHTML = '<header class="search-header"><button type="button" class="search-back" id="close-quick-search" aria-label="Close">‹</button><form class="searchbox play-searchbox" id="quick-search-form" action="search.html"><span class="search-leading">⌕</span><input id="quick-search-input" name="q" type="search" placeholder="Search apps & games" autocomplete="off" enterkeyhint="search"><button type="button" class="voice-button" id="quick-voice" aria-label="Voice search">🎙</button></form></header><div class="quick-search-content"><h2>Explore apps & games</h2><p class="muted">Browse categories</p><div class="search-category-grid"><a class="search-category" href="games.html"><span class="search-category-icon">🎮</span><span>Games</span><span class="search-category-arrow">›</span></a><a class="search-category" href="apps.html"><span class="search-category-icon">▦</span><span>Apps</span><span class="search-category-arrow">›</span></a><a class="search-category" href="categories.html?cat=Tools"><span class="search-category-icon">🛠</span><span>Tools</span><span class="search-category-arrow">›</span></a><a class="search-category" href="categories.html?cat=Education"><span class="search-category-icon">📚</span><span>Education</span><span class="search-category-arrow">›</span></a><a class="search-category" href="categories.html?cat=Entertainment"><span class="search-category-icon">▶</span><span>Entertainment</span><span class="search-category-arrow">›</span></a></div></div>';
+      overlay.innerHTML = '<header class="search-header"><button type="button" class="search-back" id="close-quick-search" aria-label="Close">‹</button><form class="searchbox play-searchbox" id="quick-search-form" action="search.html"><span class="search-leading">⌕</span><input id="quick-search-input" name="q" type="search" placeholder="Search apps & games" autocomplete="off" inputmode="search" enterkeyhint="search" autofocus><button type="button" class="voice-button" id="quick-voice" aria-label="Voice search">🎙</button></form></header><div class="quick-search-content"><h2>Explore apps & games</h2><p class="muted">Browse categories</p><div class="search-category-grid"><a class="search-category" href="games.html"><span class="search-category-icon">🎮</span><span>Games</span><span class="search-category-arrow">›</span></a><a class="search-category" href="apps.html"><span class="search-category-icon">▦</span><span>Apps</span><span class="search-category-arrow">›</span></a><a class="search-category" href="categories.html?cat=Tools"><span class="search-category-icon">🛠</span><span>Tools</span><span class="search-category-arrow">›</span></a><a class="search-category" href="categories.html?cat=Education"><span class="search-category-icon">📚</span><span>Education</span><span class="search-category-arrow">›</span></a><a class="search-category" href="categories.html?cat=Entertainment"><span class="search-category-icon">▶</span><span>Entertainment</span><span class="search-category-arrow">›</span></a></div></div>';
       document.body.appendChild(overlay);
       const field = overlay.querySelector('input');
       const close = () => { overlay.remove(); };
@@ -84,7 +84,10 @@
         rec.onresult=ev=>{const value=ev.results[0][0].transcript; field.value=value; location.href='search.html?q='+encodeURIComponent(value);};
         rec.start();
       });
-      field.focus();
+      // Keep the first tap lightweight; a second tap on Search focuses the field
+      // directly from the user's gesture so Android can open its on-screen keyboard.
+      field.focus({ preventScroll: true });
+      field.addEventListener('click', () => field.focus({ preventScroll: true }));
     });
   }
 
