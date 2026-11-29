@@ -51,7 +51,32 @@
     s.classList.add('hide'); setTimeout(() => s.remove(), 500);
   }
 
+  function mountPlayNav() {
+    if (document.querySelector('.play-bottom-nav')) return;
+    const path = location.pathname.split('/').pop() || 'index.html';
+    const active = key => {
+      if (key === 'apps') return ['index.html','apps.html','app-details.html','download.html','updates.html','popular.html'].includes(path);
+      if (key === 'games') return path === 'categories.html' && new URLSearchParams(location.search).get('cat') === 'Games';
+      if (key === 'tools') return path === 'categories.html' && new URLSearchParams(location.search).get('cat') === 'Tools';
+      if (key === 'search') return path === 'search.html';
+      return ['account.html','settings.html'].includes(path);
+    };
+    const items = [
+      ['apps','▦','Apps','index.html'],
+      ['games','🎮','Games','categories.html?cat=Games'],
+      ['tools','🛠','Tools','categories.html?cat=Tools'],
+      ['search','⌕','Search','search.html'],
+      ['account','●','Account','account.html']
+    ];
+    const nav = document.createElement('nav');
+    nav.className = 'play-bottom-nav';
+    nav.setAttribute('aria-label','Main navigation');
+    nav.innerHTML = items.map(([key,icon,label,url]) => '<a href="'+url+'"'+(active(key)?' aria-current="page"':'')+'><span class="play-nav-icon" aria-hidden="true">'+icon+'</span><span>'+label+'</span></a>').join('');
+    document.body.appendChild(nav);
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
+    mountPlayNav();
     registerSW();
     setTimeout(hideSplash, 2500);
     window.addEventListener('load', () => setTimeout(hideSplash, 350));
