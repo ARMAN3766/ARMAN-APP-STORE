@@ -203,3 +203,20 @@ footer nav{display:flex;gap:6px 18px;justify-content:center;flex-wrap:wrap;margi
 #adminPanel .form input,#adminPanel .form textarea,#adminPanel .form select{width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font:inherit}
 #adminPanel .form label{display:grid;gap:5px}
 #adminPanel h2{margin-top:0}
+
+/* ARMAN Play Store inspired storefront refresh */
+:root{--bg:#101827;--bg2:#172235;--card:#1b293d;--card2:#26364d;--text:#f1f5f9;--muted:#a7b4c7;--line:#314158;--b2:#86efac;--grad:linear-gradient(135deg,#15803d,#16a34a)}
+[data-theme=light]{--bg:#f7f9fc;--bg2:#fff;--card:#fff;--card2:#eaf2ec;--text:#17212f;--muted:#66758a;--line:#e0e6ed;--b2:#15803d;--grad:linear-gradient(135deg,#15803d,#22a06b)}
+.play-top{display:flex;align-items:center;justify-content:space-between;background:var(--bg);border:0;padding:12px 18px}
+.top-search{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:var(--card2);color:var(--text);font-size:1.8rem;text-decoration:none}
+.store-tabs{display:flex;gap:24px;overflow:auto;padding:8px 18px 0;border-bottom:1px solid var(--line);scrollbar-width:none}
+.store-tabs a{padding:10px 2px 12px;color:var(--muted);white-space:nowrap;font-weight:650;border-bottom:3px solid transparent}
+.store-tabs a[aria-current=page]{color:var(--b2);border-color:var(--b2)}
+.sh h2{font-size:1.13rem;font-weight:750}
+.row .card{flex:0 0 min(72%,290px);border:0;background:transparent;padding:8px 4px;align-items:flex-start}
+.row .card .icon{width:68px;height:68px;border-radius:17px}
+.row .card .meta h3{font-size:.95rem;white-space:normal}
+.row .card .meta p{font-size:.8rem}
+.row .card .pill{font-size:.68rem}
+#splash{background:var(--bg)}
+@media(max-width:900px){body{background:var(--bg)}.top{position:relative}.store-tabs{margin:0 0 4px}.hero{display:none}main{padding:8px 16px 24px}.row{gap:10px}.row .card{flex-basis:80%;max-width:300px}.sh{margin-top:22px}}
