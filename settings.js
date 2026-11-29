@@ -59,10 +59,10 @@
       if (key === 'games') return path === 'categories.html' && new URLSearchParams(location.search).get('cat') === 'Games';
       if (key === 'tools') return path === 'categories.html' && new URLSearchParams(location.search).get('cat') === 'Tools';
       if (key === 'search') return path === 'search.html';
-      return ['account.html','settings.html'].includes(path);
+      return ['account.html','settings.html','manage.html','safety.html','admin.html'].includes(path);
     };
     const items = [
-      ['apps','▦','Apps','index.html'],
+      ['apps','▦','Apps','apps.html'],
       ['games','🎮','Games','categories.html?cat=Games'],
       ['tools','🛠','Tools','categories.html?cat=Tools'],
       ['search','⌕','Search','search.html'],
