@@ -64,6 +64,28 @@
     nav.setAttribute('aria-label','Main navigation');
     nav.innerHTML = items.map(([key,icon,label,url]) => '<a href="'+url+'"'+(active(key)?' aria-current="page"':'')+'><span class="play-nav-icon" aria-hidden="true">'+icon+'</span><span>'+label+'</span></a>').join('');
     document.body.appendChild(nav);
+    const searchLink = nav.querySelector('a[href^="search.html"]');
+    if (searchLink) searchLink.addEventListener('click', e => {
+      e.preventDefault();
+      let overlay = document.getElementById('quick-search-overlay');
+      if (overlay) { const field = overlay.querySelector('input'); if (field) field.focus(); return; }
+      overlay = document.createElement('section');
+      overlay.id = 'quick-search-overlay'; overlay.className = 'quick-search-overlay';
+      overlay.innerHTML = '<header class="search-header"><button type="button" class="search-back" id="close-quick-search" aria-label="Close">‹</button><form class="searchbox play-searchbox" id="quick-search-form" action="search.html"><span class="search-leading">⌕</span><input id="quick-search-input" name="q" type="search" placeholder="Search apps & games" autocomplete="off" enterkeyhint="search"><button type="button" class="voice-button" id="quick-voice" aria-label="Voice search">🎙</button></form></header><div class="quick-search-content"><h2>Explore apps & games</h2><p class="muted">Browse categories</p><div class="search-category-grid"><a class="search-category" href="games.html"><span class="search-category-icon">🎮</span><span>Games</span><span class="search-category-arrow">›</span></a><a class="search-category" href="apps.html"><span class="search-category-icon">▦</span><span>Apps</span><span class="search-category-arrow">›</span></a><a class="search-category" href="categories.html?cat=Tools"><span class="search-category-icon">🛠</span><span>Tools</span><span class="search-category-arrow">›</span></a><a class="search-category" href="categories.html?cat=Education"><span class="search-category-icon">📚</span><span>Education</span><span class="search-category-arrow">›</span></a><a class="search-category" href="categories.html?cat=Entertainment"><span class="search-category-icon">▶</span><span>Entertainment</span><span class="search-category-arrow">›</span></a></div></div>';
+      document.body.appendChild(overlay);
+      const field = overlay.querySelector('input');
+      const close = () => { overlay.remove(); };
+      overlay.querySelector('#close-quick-search').addEventListener('click', close);
+      overlay.querySelector('form').addEventListener('submit', ev => { ev.preventDefault(); const value=field.value.trim(); location.href='search.html'+(value?'?q='+encodeURIComponent(value):''); });
+      overlay.querySelector('#quick-voice').addEventListener('click', () => {
+        const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+        if (!Speech) { alert('এই ব্রাউজারে ভয়েস সার্চ সমর্থিত নয়।'); return; }
+        const rec=new Speech(); rec.lang='bn-BD'; rec.interimResults=false;
+        rec.onresult=ev=>{const value=ev.results[0][0].transcript; field.value=value; location.href='search.html?q='+encodeURIComponent(value);};
+        rec.start();
+      });
+      field.focus();
+    });
   }
 
   document.addEventListener('DOMContentLoaded', () => {
