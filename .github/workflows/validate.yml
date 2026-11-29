@@ -1,0 +1,24 @@
+name: Validate ARMAN APP STORE
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check settings.js
+          node --check language.js
+          node --check search.js
+          node --check admin.js
+          node --check sw.js
+      - name: Validate app catalog JSON
+        run: |
+          node -e "const d=require('./apps.json'); if (!Array.isArray(d.apps)) process.exit(1); for (const a of d.apps) { if (!a.id || !a.name || !a.version || !a.apk) throw new Error('Invalid app entry: '+JSON.stringify(a)); } console.log('Validated '+d.apps.length+' app entries');"
