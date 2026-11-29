@@ -20,16 +20,7 @@
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; showInstall(true); });
   window.addEventListener('appinstalled', () => { deferred = null; showInstall(false); });
 
-  function banner(reg) {
-    if (document.getElementById('updbar')) return;
-    const d = document.createElement('div');
-    d.id = 'updbar'; d.className = 'updbar'; d.setAttribute('role', 'status');
-    d.innerHTML = '<span></span><button class="btn sm"></button>';
-    d.firstChild.textContent = I18N.t('update_msg');
-    const b = d.querySelector('button'); b.textContent = I18N.t('reload');
-    b.onclick = () => { if (reg.waiting) reg.waiting.postMessage('SKIP_WAITING'); else location.reload(); };
-    document.body.appendChild(d);
-  }
+  function banner(reg) { if (reg.waiting) reg.waiting.postMessage('SKIP_WAITING'); }
   function registerSW() {
     if (!('serviceWorker' in navigator)) return;
     navigator.serviceWorker.register('sw.js').then(reg => {
@@ -41,7 +32,7 @@
       document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
     }).catch(() => {});
     let reloaded = false;
-    navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded && sessionStorage.getItem('arman.upd')) { reloaded = true; location.reload(); } });
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded) { reloaded = true; location.reload(); } });
     document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#updbar button')) sessionStorage.setItem('arman.upd', '1'); });
   }
 
@@ -59,7 +50,7 @@
       if (key === 'games') return path === 'categories.html' && new URLSearchParams(location.search).get('cat') === 'Games';
       if (key === 'tools') return path === 'categories.html' && new URLSearchParams(location.search).get('cat') === 'Tools';
       if (key === 'search') return path === 'search.html';
-      return ['account.html','settings.html','manage.html','safety.html','admin.html'].includes(path);
+      return ['account.html','settings.html','manage.html','safety.html','admin.html','login.html'].includes(path);
     };
     const items = [
       ['apps','▦','Apps','apps.html'],
