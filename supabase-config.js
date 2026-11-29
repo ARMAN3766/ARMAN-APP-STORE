@@ -1,0 +1,1 @@
+window.ARMAN_SUPABASE={url:"https://xnmhixwthwpjbjxvogke.supabase.co",key:"sb_publishable_9aEfreL4jEScHxdU0EipVQ_U3WcLrbX",adminEmail:"hossanarmam@gmail.com"};
