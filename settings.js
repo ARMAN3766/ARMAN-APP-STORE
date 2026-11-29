@@ -105,6 +105,7 @@
   }, { passive: false });
 
   document.addEventListener('DOMContentLoaded', () => {
+    history.replaceState({ storePage: true }, '', location.href);
     mountPlayNav();
     // Main sections stay inside the installed app shell; no full-page navigation flash.
     document.addEventListener('click', async e => {
