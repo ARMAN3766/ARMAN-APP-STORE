@@ -291,3 +291,35 @@ body {
   ::view-transition-old(root),
   ::view-transition-new(root) { animation: none; }
 }
+
+
+/* Native app polish: hide transient browser scrollbars and keep text selectable only where useful. */
+html, body { scrollbar-width: none; }
+html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0 !important; height: 0 !important; display: none !important; }
+body { -webkit-tap-highlight-color: transparent; }
+.play-bottom-nav a, .store-tabs a, button { -webkit-user-select: none; user-select: none; }
+input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; user-select: text; }
+
+/* Play Store-style APK download progress. */
+.download-card { max-width: 620px; margin: 18px auto; padding: 20px; border: 1px solid var(--line); border-radius: 22px; background: var(--card); }
+.download-app { display:flex; align-items:center; gap:18px; min-width:0; }
+.download-icon-wrap { position:relative; width:104px; height:104px; flex:none; display:grid; place-items:center; }
+.download-icon-wrap .icon { width:78px; height:78px; border-radius:18px; object-fit:cover; }
+.download-ring { position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); overflow:visible; }
+.download-ring-track,.download-ring-progress { fill:none; stroke-width:4; }
+.download-ring-track { stroke:var(--line); }
+.download-ring-progress { stroke:var(--b2); stroke-linecap:round; transition:stroke-dashoffset .12s linear; }
+.download-ring-label { position:absolute; font-size:.68rem; font-weight:800; color:var(--text); }
+.download-app-meta { min-width:0; }
+.download-app-meta h1 { margin:0 0 5px; font-size:1.18rem; overflow-wrap:anywhere; }
+.download-app-meta p { margin:4px 0; }
+.download-status { font-size:.9rem; font-weight:650; }
+.download-progress-info { display:flex; justify-content:space-between; gap:12px; margin:22px 0 8px; font-variant-numeric:tabular-nums; }
+.download-meter { height:6px; border-radius:99px; background:var(--line); overflow:hidden; }
+.download-meter span { display:block; height:100%; width:0; border-radius:inherit; background:var(--b2); transition:width .12s linear; }
+.download-meter span.indeterminate { width:35%; animation:downloadIndeterminate 1s ease-in-out infinite alternate; }
+@keyframes downloadIndeterminate { from { transform:translateX(0); } to { transform:translateX(185%); } }
+.download-action { width:100%; min-height:52px; margin-top:22px; border-radius:28px; font-size:1rem; font-weight:750; }
+.download-action.is-cancel { background:var(--card2); color:var(--text); border:1px solid var(--line); }
+.download-help { margin:14px 2px 0; font-size:.84rem; line-height:1.55; }
+@media(max-width:480px) { .download-card { padding:16px; border:0; background:transparent; } .download-icon-wrap { width:92px; height:92px; } .download-icon-wrap .icon { width:68px; height:68px; } }
