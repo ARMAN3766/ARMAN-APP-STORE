@@ -47,16 +47,16 @@
     const path = location.pathname.split('/').pop() || 'index.html';
     const active = key => {
       if (key === 'apps') return ['index.html','apps.html','app-details.html','download.html','updates.html','popular.html'].includes(path);
-      if (key === 'games') return path === 'categories.html' && new URLSearchParams(location.search).get('cat') === 'Games';
+      if (key === 'games') return path === 'games.html' || (path === 'categories.html' && new URLSearchParams(location.search).get('cat') === 'Games');
       if (key === 'tools') return path === 'categories.html' && new URLSearchParams(location.search).get('cat') === 'Tools';
       if (key === 'search') return path === 'search.html';
       return ['account.html','settings.html','manage.html','safety.html','admin.html','login.html'].includes(path);
     };
     const items = [
+      ['games','🎮','Games','games.html'],
       ['apps','▦','Apps','apps.html'],
-      ['games','🎮','Games','categories.html?cat=Games'],
       ['tools','🛠','Tools','categories.html?cat=Tools'],
-      ['search','⌕','Search','search.html'],
+      ['search','⌕','Search','search.html?focus=1'],
       ['account','●','Account','account.html']
     ];
     const nav = document.createElement('nav');
