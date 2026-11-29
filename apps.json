@@ -3,6 +3,7 @@
     {
       "id": "video-downloader",
       "name": "Video Downloader",
+      "packageName": "com.example.videodownloader",
       "icon": "video-downloader-icon.svg",
       "description": {
         "en": "Download videos to your phone quickly and easily with a simple, clean interface.",
@@ -14,10 +15,7 @@
       "developer": "ARMAN",
       "releaseDate": "2026-11-13",
       "updateDate": "2026-11-13",
-      "screenshots": [
-        "video-downloader-shot1.svg",
-        "video-downloader-shot2.svg"
-      ],
+      "screenshots": ["video-downloader-shot1.svg", "video-downloader-shot2.svg"],
       "minAndroid": "5.0",
       "apk": "https://github.com/ARMAN3766/VideoDownloader/releases/latest/download/app-debug.apk",
       "changelog": {
