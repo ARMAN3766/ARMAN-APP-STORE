@@ -269,3 +269,25 @@ html, body { overscroll-behavior-y: none; overscroll-behavior-x: none; }
 body { -webkit-overflow-scrolling: touch; }
 body[data-page="games"] .play-top { display:none; }
 body[data-page="games"] main { padding-top: 12px; }
+
+
+/* Native page changes: avoid browser-like swipe/refresh affordances. */
+html, body {
+  overscroll-behavior: none !important;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+}
+body {
+  pull-to-refresh: none;
+}
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 120ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation: none; }
+}
