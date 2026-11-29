@@ -54,8 +54,9 @@
     const e = $('#empty'); if (e) e.hidden = l.length > 0;
     const ch = $('#chips');
     if (ch) {
+      const visibleCats = Array.from(new Set(cats().concat(page === 'games' ? ['Games'] : [])));
       ch.innerHTML = ['<button class="chip' + (A.state.cat ? '' : ' on') + '" data-cat="">' + T('all') + '</button>']
-        .concat(cats().map(c => '<button class="chip' + (A.state.cat === c ? ' on' : '') + '" data-cat="' + esc(c) + '">' + esc(catName(c)) + '</button>')).join('');
+        .concat(visibleCats.map(c => '<button class="chip' + (A.state.cat === c ? ' on' : '') + '" data-cat="' + esc(c) + '">' + esc(catName(c)) + '</button>')).join('');
     }
   }
   A.rerender = () => { if (['apps', 'categories', 'search', 'updates', 'popular', 'games'].includes(page)) list(); };
