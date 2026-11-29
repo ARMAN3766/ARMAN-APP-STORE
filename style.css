@@ -220,3 +220,6 @@ footer nav{display:flex;gap:6px 18px;justify-content:center;flex-wrap:wrap;margi
 .row .card .pill{font-size:.68rem}
 #splash{background:var(--bg)}
 @media(max-width:900px){body{background:var(--bg)}.top{position:relative}.store-tabs{margin:0 0 4px}.hero{display:none}main{padding:8px 16px 24px}.row{gap:10px}.row .card{flex-basis:80%;max-width:300px}.sh{margin-top:22px}}
+
+/* Emergency fix: never let the white startup logo cover the app if scripts stall. */
+#splash{display:none!important}
