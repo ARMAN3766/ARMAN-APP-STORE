@@ -105,7 +105,22 @@
   }, { passive: false });
 
   document.addEventListener('DOMContentLoaded', () => {
+    history.replaceState({ storePage: true }, '', location.href);
     mountPlayNav();
+    // Main sections stay inside the installed app shell; no full-page navigation flash.
+    document.addEventListener('click', async e => {
+      const link = e.target.closest && e.target.closest('a[href]');
+      if (!link || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const url = new URL(link.href, location.href);
+      if (url.origin !== location.origin || !['games.html','apps.html','categories.html'].includes(url.pathname.split('/').pop())) return;
+      if (link.closest('.play-bottom-nav') || link.closest('.store-tabs') || link.closest('.quick-search-overlay')) {
+        if (window.ARMAN && typeof window.ARMAN.navigateStore === 'function') {
+          e.preventDefault();
+          const ok = await window.ARMAN.navigateStore(url.href);
+          if (!ok) location.href = url.href;
+        }
+      }
+    });
     registerSW();
     setTimeout(hideSplash, 2500);
     window.addEventListener('load', () => setTimeout(hideSplash, 350));
