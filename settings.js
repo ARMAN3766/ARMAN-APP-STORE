@@ -91,6 +91,19 @@
     });
   }
 
+  // Prevent Android Chrome's pull-to-refresh gesture at the top of the app.
+  // Keep ordinary vertical scrolling available everywhere else.
+  let touchStartY = 0;
+  document.addEventListener('touchstart', e => {
+    if (e.touches && e.touches.length === 1) touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (!e.touches || e.touches.length !== 1) return;
+    const movingDown = e.touches[0].clientY > touchStartY;
+    const atTop = (document.scrollingElement || document.documentElement).scrollTop <= 0;
+    if (movingDown && atTop) e.preventDefault();
+  }, { passive: false });
+
   document.addEventListener('DOMContentLoaded', () => {
     mountPlayNav();
     registerSW();
