@@ -256,3 +256,9 @@ footer nav{display:flex;gap:6px 18px;justify-content:center;flex-wrap:wrap;margi
 .row .card{border:0}
 .sh h2{font-size:1.12rem}
 @media(max-width:900px){.search-header{height:64px}.search-main{padding:16px}.play-bottom-nav{background:var(--bg2)}.home-search-launch{height:48px}.play-top{min-height:64px}}
+
+.quick-search-overlay{position:fixed;z-index:80;inset:0 0 calc(62px + env(safe-area-inset-bottom));background:var(--bg);overflow:auto}
+.quick-search-overlay .search-header{position:sticky;top:0}
+.quick-search-content{padding:18px 16px 30px}
+.quick-search-content h2{margin:0;font-size:1.25rem}
+.quick-search-overlay .search-category-grid{margin-top:14px}
