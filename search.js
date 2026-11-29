@@ -13,6 +13,23 @@
   };
   document.addEventListener('DOMContentLoaded', () => {
     const q = document.getElementById('q'), live = document.getElementById('live'), form = q && q.closest('form');
+    const voiceButtons = document.querySelectorAll('[data-voice-search]');
+    const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const startVoice = btn => {
+      if (!Speech) { alert('এই ব্রাউজারে ভয়েস সার্চ সমর্থিত নয়।'); return; }
+      const recognition = new Speech(); recognition.lang = 'bn-BD'; recognition.interimResults = false; recognition.maxAlternatives = 1;
+      const status = document.getElementById('voice-status');
+      if (status) { status.hidden = false; status.textContent = 'শুনছি… এখন অ্যাপ বা গেমের নাম বলুন।'; }
+      btn.classList.add('listening');
+      recognition.onresult = event => {
+        const spoken = event.results && event.results[0] && event.results[0][0] ? event.results[0][0].transcript : '';
+        if (spoken) location.href = 'search.html?q=' + encodeURIComponent(spoken);
+      };
+      recognition.onerror = () => { if (status) status.textContent = 'ভয়েস সার্চ চালু করা যায়নি। মাইক্রোফোনের অনুমতি দিন অথবা লিখে সার্চ করুন।'; };
+      recognition.onend = () => btn.classList.remove('listening');
+      try { recognition.start(); } catch(e) { btn.classList.remove('listening'); if (status) status.textContent = 'ভয়েস সার্চ এই ব্রাউজারে চালু করা যাচ্ছে না।'; }
+    };
+    voiceButtons.forEach(btn => { if (!Speech) btn.hidden = true; else btn.addEventListener('click', () => startVoice(btn)); });
     if (!q) return;
     const page = document.body.dataset.page;
     const isList = ['apps', 'categories', 'search', 'updates', 'popular', 'games'].includes(page);
@@ -55,24 +72,6 @@
         setTimeout(() => { q.focus(); try { q.click(); } catch(e) {} }, 180);
       }
     }
-    const voiceButtons = document.querySelectorAll('[data-voice-search]');
-    const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
-    voiceButtons.forEach(btn => {
-      if (!Speech) { btn.hidden = true; return; }
-      btn.addEventListener('click', () => {
-        const recognition = new Speech();
-        recognition.lang = 'bn-BD'; recognition.interimResults = false; recognition.maxAlternatives = 1;
-        const status = document.getElementById('voice-status');
-        if (status) { status.hidden = false; status.textContent = 'শুনছি… এখন অ্যাপ বা গেমের নাম বলুন।'; }
-        btn.classList.add('listening');
-        recognition.onresult = event => {
-          const spoken = event.results && event.results[0] && event.results[0][0] ? event.results[0][0].transcript : '';
-          if (spoken) { q.value = spoken; q.dispatchEvent(new Event('input', {bubbles:true})); if (page !== 'search') location.href = 'search.html?q='+encodeURIComponent(spoken); }
-        };
-        recognition.onerror = () => { if (status) status.textContent = 'ভয়েস সার্চ চালু করা যায়নি। মাইক্রোফোনের অনুমতি দিন অথবা লিখে সার্চ করুন।'; };
-        recognition.onend = () => btn.classList.remove('listening');
-        try { recognition.start(); } catch(e) { btn.classList.remove('listening'); if (status) status.textContent = 'ভয়েস সার্চ এই ব্রাউজারে চালু করা যাচ্ছে না।'; }
-      });
-    });
+
   });
 })();
