@@ -18,6 +18,7 @@ jobs:
           node --check language.js
           node --check search.js
           node --check admin.js
+          node --check auth.js
           node --check sw.js
       - name: Validate app catalog JSON
         run: |
