@@ -88,7 +88,7 @@
       '<h2>' + T('d_new') + '</h2><p class="long">' + esc(I18N.pick(a.changelog)) + '</p>' +
       '<h2>Version history</h2><div class="version-list">' +
       (Array.isArray(a.versions) && a.versions.length ? a.versions : [{ version: a.version, date: a.releaseDate, changelog: a.changelog }])
-        .slice().sort((x, y) => cmp(x.date, y.date)).reverse().map(v =>
+        .slice().sort((x, y) => cmp(x.date, y.date)).map(v =>
           '<article class="version-item"><div class="version-top"><b>Version ' + esc(v.version || '—') + '</b><span class="pill ghost">' + esc(fmt(v.date || '')) + '</span></div>' +
           '<p class="long">' + esc(I18N.pick(v.changelog || v.notes || '')) + '</p></article>'
         ).join('') + '</div>' +
@@ -120,9 +120,10 @@
   function reviews(a) {
     const el = $('#reviews'); if (!el) return;
     const items = localGet(reviewKey(a.id), []);
+    const profile = localGet('arman.profile', { name: '' });
     const avg = items.length ? (items.reduce((s, x) => s + Number(x.rating || 0), 0) / items.length).toFixed(1) : '—';
     el.innerHTML = '<div class="review-summary"><b>★ ' + avg + '</b><span class="muted"> (' + items.length + (I18N.lang === 'bn' ? 'টি মতামত' : ' reviews') + ')</span></div>' +
-      '<form id="reviewForm" class="review-form"><label>' + (I18N.lang === 'bn' ? 'আপনার নাম (ঐচ্ছিক)' : 'Your name (optional)') + '<input name="name" maxlength="40" autocomplete="nickname"></label>' +
+      '<form id="reviewForm" class="review-form"><label>' + (I18N.lang === 'bn' ? 'আপনার নাম (ঐচ্ছিক)' : 'Your name (optional)') + '<input name="name" maxlength="40" autocomplete="nickname" value="' + esc(profile.name || '') + '"></label>' +
       '<label>' + (I18N.lang === 'bn' ? 'রেটিং' : 'Rating') + '<select name="rating" required><option value="5">★★★★★ (5)</option><option value="4">★★★★☆ (4)</option><option value="3">★★★☆☆ (3)</option><option value="2">★★☆☆☆ (2)</option><option value="1">★☆☆☆☆ (1)</option></select></label>' +
       '<label>' + (I18N.lang === 'bn' ? 'মতামত' : 'Review') + '<textarea name="body" rows="3" maxlength="500" required></textarea></label>' +
       '<button class="btn sm" type="submit">' + (I18N.lang === 'bn' ? 'মতামত সংরক্ষণ' : 'Save review') + '</button><p class="muted">' + (I18N.lang === 'bn' ? 'এটি শুধু এই ডিভাইসের ব্রাউজারে সংরক্ষিত হবে; অনলাইনে প্রকাশিত হবে না।' : 'Saved only in this browser on this device; not published online.') + '</p></form>' +
