@@ -1,16 +1,20 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Search Results | ARMAN APP STORE</title>
-<meta name="description" content="ARMAN APP STORE - download trusted Android apps (APK) with version, size and changelog.">
-<meta name="theme-color" content="#050b1f"><meta property="og:title" content="Search Results | ARMAN APP STORE"><meta property="og:description" content="Download trusted Android apps."><meta property="og:image" content="icon-512.png"><meta property="og:type" content="website">
-<meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="style.css">
-</head><body data-page="search">
-<div id="splash"><img src="logo.svg" alt="" width="96" height="96"><span>ARMAN APP STORE</span></div>
-<header class="top"><a class="brand" href="index.html"><img src="logo.svg" alt="" width="36" height="36"><span><b>ARMAN</b> APP STORE</span></a>
-<form class="searchbox" action="search.html" role="search"><input id="q" name="q" type="search" autocomplete="off" enterkeyhint="search" data-i18n-ph="search_ph" data-i18n-aria="search"><div id="live" hidden></div></form></header>
-<nav class="nav" aria-label="Main"><a href="index.html" data-i18n="nav_home"></a><a href="apps.html" data-i18n="nav_apps"></a><a href="categories.html" data-i18n="nav_categories"></a><a href="updates.html" data-i18n="nav_updates"></a><a href="popular.html" data-i18n="nav_popular"></a><a href="settings.html" data-i18n="nav_settings"></a></nav>
-<main id="main"><div id="msg"></div>
-<h1 data-i18n="page_search"></h1><div class="bar"><div id="chips" class="chips"></div><label><span class="muted" data-i18n="sort"></span> <select id="sort"><option value="latest" data-i18n="sort_latest"></option><option value="popular" data-i18n="sort_popular"></option></select></label></div><div id="grid" class="grid"></div><p id="empty" class="empty" hidden data-i18n="no_results"></p>
+<title>Search | ARMAN APP STORE</title><meta name="theme-color" content="#101827"><meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
+<body data-page="search">
+<div id="splash"><img src="logo.svg" alt="" width="80" height="80"><span>ARMAN APP STORE</span></div>
+<header class="search-header">
+<a class="search-back" href="index.html" aria-label="Back">‹</a>
+<form class="searchbox play-searchbox" action="search.html" role="search">
+<span class="search-leading" aria-hidden="true">⌕</span>
+<input id="q" name="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Search apps & games" aria-label="Search apps and games">
+<button type="button" class="voice-button" data-voice-search aria-label="Search by voice" title="Voice search">🎙</button>
+<div id="live" hidden></div></form></header>
+<main id="main" class="search-main"><div id="msg"></div>
+<section id="search-explore"><h1>Explore apps & games</h1><p class="muted">Browse categories</p><div id="search-categories" class="search-category-grid"></div></section>
+<div class="bar search-filters"><div id="chips" class="chips"></div><label><span class="muted" data-i18n="sort"></span> <select id="sort"><option value="latest" data-i18n="sort_latest"></option><option value="popular" data-i18n="sort_popular"></option></select></label></div>
+<div id="grid" class="grid"></div><p id="empty" class="empty" hidden data-i18n="no_results"></p>
+<p id="voice-status" class="voice-status" role="status" aria-live="polite" hidden></p>
 </main>
-<footer><nav aria-label="Footer"><a href="about.html" data-i18n="f_about"></a><a href="contact.html" data-i18n="f_contact"></a><a href="privacy.html" data-i18n="f_privacy"></a><a href="terms.html" data-i18n="f_terms"></a><a href="admin.html" data-i18n="f_admin"></a></nav><p>© 2026 ARMAN APP STORE</p></footer>
 <script src="language.js" defer></script><script src="settings.js" defer></script><script src="app.js" defer></script><script src="search.js" defer></script></body></html>

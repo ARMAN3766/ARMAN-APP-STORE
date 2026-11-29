@@ -12,7 +12,7 @@
   const EMOJI = { tools: '🛠️', games: '🎮', social: '💬', media: '🎬', productivity: '📋', education: '📚', other: '📦' };
   const A = window.ARMAN = { apps: [], state: { q: '', cat: '', sort: 'latest' }, esc, safe };
   const page = document.body.dataset.page;
-  const NEED = ['home', 'apps', 'categories', 'search', 'updates', 'popular', 'details', 'download', 'settings'];
+  const NEED = ['home', 'apps', 'categories', 'search', 'updates', 'popular', 'games', 'details', 'download', 'settings'];
   const qs = new URLSearchParams(location.search);
 
   const catName = c => { const k = 'cat_' + String(c).toLowerCase(); const v = T(k); return v === k ? c : v; };
@@ -42,7 +42,8 @@
 
   function filtered() {
     let l = A.apps.slice();
-    if (A.state.cat) l = l.filter(a => a.category === A.state.cat);
+    if (page === 'games' && !A.state.cat) l = l.filter(a => String(a.category).toLowerCase() === 'games');
+    else if (A.state.cat) l = l.filter(a => a.category === A.state.cat);
     if (A.state.q && A.search) l = A.search(l, A.state.q);
     return l.sort(bySort[A.state.sort] || bySort.latest);
   }
@@ -53,14 +54,15 @@
     const e = $('#empty'); if (e) e.hidden = l.length > 0;
     const ch = $('#chips');
     if (ch) {
+      const visibleCats = Array.from(new Set(cats().concat(page === 'games' ? ['Games'] : [])));
       ch.innerHTML = ['<button class="chip' + (A.state.cat ? '' : ' on') + '" data-cat="">' + T('all') + '</button>']
-        .concat(cats().map(c => '<button class="chip' + (A.state.cat === c ? ' on' : '') + '" data-cat="' + esc(c) + '">' + esc(catName(c)) + '</button>')).join('');
+        .concat(visibleCats.map(c => '<button class="chip' + (A.state.cat === c ? ' on' : '') + '" data-cat="' + esc(c) + '">' + esc(catName(c)) + '</button>')).join('');
     }
   }
-  A.rerender = () => { if (['apps', 'categories', 'search', 'updates', 'popular'].includes(page)) list(); };
+  A.rerender = () => { if (['apps', 'categories', 'search', 'updates', 'popular', 'games'].includes(page)) list(); };
 
   function bindList() {
-    A.state.cat = qs.get('cat') || '';
+    A.state.cat = qs.get('cat') || (page === 'games' ? 'Games' : '');
     A.state.q = qs.get('q') || '';
     A.state.sort = page === 'popular' ? 'popular' : 'latest';
     const s = $('#sort'); if (s) { s.value = A.state.sort; s.addEventListener('change', () => { A.state.sort = s.value; list(); }); }
