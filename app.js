@@ -187,7 +187,7 @@
     }
     action.addEventListener('click', () => {
       if (controller) { controller.abort(); return; }
-      if (!completed && action.textContent === 'Install') startDownload();
+      if (!completed && (action.textContent === 'Install' || action.textContent === 'আবার চেষ্টা করুন')) startDownload();
     });
   }
 
@@ -288,6 +288,7 @@
       });
       if (addHistory) history.pushState({ storePage: true }, '', target.pathname + target.search);
       window.scrollTo(0, 0);
+      const searchOverlay = document.getElementById('quick-search-overlay'); if (searchOverlay) searchOverlay.remove();
       document.dispatchEvent(new Event('storepagechange'));
       return true;
     } catch (error) { return false; }
