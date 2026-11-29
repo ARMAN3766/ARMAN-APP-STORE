@@ -1,7 +1,7 @@
 /* ARMAN APP STORE - sw.js : offline support & update detection.
    Change VERSION whenever you upload new site files so users get the "Update now" banner. */
 const VERSION = 'arman-store-v1.8.0';
-const CORE = ['./', 'index.html', 'apps.html', 'app-details.html', 'categories.html', 'search.html', 'updates.html', 'popular.html', 'about.html', 'contact.html', 'privacy.html', 'terms.html', 'settings.html', 'account.html', 'manage.html', 'safety.html', 'download.html', 'admin.html', 'offline.html',
+const CORE = ['./', 'index.html', 'apps.html', 'games.html', 'app-details.html', 'categories.html', 'search.html', 'updates.html', 'popular.html', 'about.html', 'contact.html', 'privacy.html', 'terms.html', 'settings.html', 'account.html', 'manage.html', 'safety.html', 'download.html', 'admin.html', 'offline.html',
   'manage.js', 'login.html', 'auth.js', 'supabase-config.js', 'style.css', 'app.js', 'search.js', 'language.js', 'settings.js', 'admin.js', 'apps.json', 'logo.svg', 'favicon.svg', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => Promise.all(CORE.map(u => c.add(u).catch(() => {}))))); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
