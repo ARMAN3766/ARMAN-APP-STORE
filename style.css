@@ -78,3 +78,12 @@ footer nav{display:flex;gap:6px 18px;justify-content:center;flex-wrap:wrap;margi
 .version-item p{margin:8px 0 0;color:var(--muted)}
 .security-panel{max-width:760px}
 .security-panel p{overflow-wrap:anywhere}
+
+/* Local profile, review and download-history UI */
+.review-area,.review-form{max-width:760px}
+.review-summary{font-size:1.1rem;margin:8px 0 14px}
+.review-form{display:grid;gap:10px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.review-form label{display:grid;gap:5px;color:var(--muted);font-size:.9rem}
+.review-form input,.review-form textarea,.review-form select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);color:var(--text);font:inherit}
+.review-item{padding:12px 14px;margin:10px 0;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.review-item p{margin:6px 0;overflow-wrap:anywhere}
