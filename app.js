@@ -183,7 +183,22 @@
       const r = await fetch('apps.json', { cache: 'no-cache' });
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const j = await r.json();
-      A.apps = (Array.isArray(j) ? j : j.apps || []).filter(a => a && a.id && a.name);
+      const base = (Array.isArray(j) ? j : j.apps || []).filter(a => a && a.id && a.name);
+      let published = [];
+      try {
+        const cfg = {url:'https://xnmhixwthwpjbjxvogke.supabase.co',key:'sb_publishable_9aEfreL4jEScHxdU0EipVQ_U3WcLrbX'};
+        const response = await fetch(cfg.url + '/rest/v1/store_apps?select=*&status=eq.published&order=updated_at.desc', {headers:{apikey:cfg.key,Authorization:'Bearer '+cfg.key}});
+        if (response.ok) published = (await response.json()).map(a => ({
+          id:a.slug, name:a.name, developer:a.developer||'ARMAN', category:a.category||'Apps',
+          description:a.description||'', icon:a.icon_url||'logo.svg', screenshots:Array.isArray(a.screenshots)?a.screenshots:[],
+          version:a.latest_version||'1.0.0', size:'—', minAndroid:'—', apk:a.apk_url||'',
+          changelog:a.release_notes||'', releaseDate:a.created_at, updateDate:a.updated_at,
+          downloads:0, featured:false, available:!!a.apk_url, databaseId:a.id
+        }));
+      } catch (dbError) { /* Continue showing the local catalog if the backend is unavailable. */ }
+      const byId = new Map(base.map(a => [a.id,a]));
+      published.forEach(a => byId.set(a.id,a));
+      A.apps = Array.from(byId.values());
       if (msg) msg.innerHTML = '';
       if (!['home', 'details', 'download'].includes(page)) bindList();
       render();
