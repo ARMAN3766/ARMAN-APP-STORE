@@ -262,3 +262,10 @@ footer nav{display:flex;gap:6px 18px;justify-content:center;flex-wrap:wrap;margi
 .quick-search-content{padding:18px 16px 30px}
 .quick-search-content h2{margin:0;font-size:1.25rem}
 .quick-search-overlay .search-category-grid{margin-top:14px}
+
+
+/* Native-app feel: prevent browser pull-to-refresh and overscroll gestures */
+html, body { overscroll-behavior-y: none; overscroll-behavior-x: none; }
+body { -webkit-overflow-scrolling: touch; }
+body[data-page="games"] .play-top { display:none; }
+body[data-page="games"] main { padding-top: 12px; }
