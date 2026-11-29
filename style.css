@@ -296,7 +296,7 @@ body {
 /* Native app polish: hide transient browser scrollbars and keep text selectable only where useful. */
 html, body { scrollbar-width: none; }
 html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0 !important; height: 0 !important; display: none !important; }
-body { -webkit-tap-highlight-color: transparent; }
+body { -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
 .play-bottom-nav a, .store-tabs a, button { -webkit-user-select: none; user-select: none; }
 input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; user-select: text; }
 
