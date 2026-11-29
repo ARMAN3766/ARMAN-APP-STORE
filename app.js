@@ -11,9 +11,9 @@
   const bySort = { latest: (a, b) => cmp(a.updateDate, b.updateDate), popular: (a, b) => num(b.downloads) - num(a.downloads), newest: (a, b) => cmp(a.releaseDate, b.releaseDate) };
   const EMOJI = { tools: '🛠️', games: '🎮', social: '💬', media: '🎬', productivity: '📋', education: '📚', other: '📦' };
   const A = window.ARMAN = { apps: [], state: { q: '', cat: '', sort: 'latest' }, esc, safe };
-  const page = document.body.dataset.page;
+  let page = document.body.dataset.page;
   const NEED = ['home', 'apps', 'categories', 'search', 'updates', 'popular', 'games', 'details', 'download', 'settings'];
-  const qs = new URLSearchParams(location.search);
+  let qs = new URLSearchParams(location.search);
 
   const catName = c => { const k = 'cat_' + String(c).toLowerCase(); const v = T(k); return v === k ? c : v; };
   A.catName = catName;
@@ -108,11 +108,87 @@
     const el = $('#dl'); if (!el) return;
     const a = A.apps.find(x => x.id === qs.get('id'));
     if (!a) { el.innerHTML = '<p class="empty">' + T('d_notfound') + '</p>'; return; }
+    if (a.available === false || !a.apk) { el.innerHTML = '<p class="note">' + T('d_unavail') + '</p>'; return; }
+    const fileName = (String(a.id || 'app').replace(/[^a-z0-9._-]+/gi, '-') || 'app') + '.apk';
     el.innerHTML =
-      '<div class="dhead"><img class="icon xl" src="' + esc(a.icon) + '" alt="" width="96" height="96"><div><h1>' + esc(a.name) + '</h1><p class="muted">v' + esc(a.version) + ' · ' + esc(a.size) + ' · Android ' + esc(a.minAndroid) + '+</p></div></div>' +
-      (a.available === false ? '<p class="note">' + T('d_unavail') + '</p>' : '<a class="btn" href="' + esc(safe(a.apk)) + '" target="_blank" rel="noopener noreferrer" download>' + T('dl_start') + '</a>') +
-      '<h2>' + T('dl_steps_h') + '</h2><ol class="steps"><li>' + T('dl_s1') + '</li><li>' + T('dl_s2') + '</li><li>' + T('dl_s3') + '</li></ol>' +
-      '<p><a href="app-details.html?id=' + encodeURIComponent(a.id) + '">← ' + esc(a.name) + '</a></p>';
+      '<section class="download-card">' +
+        '<div class="download-app"><div class="download-icon-wrap"><img class="icon xl" src="' + esc(a.icon) + '" alt="" width="88" height="88"><svg class="download-ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="download-ring-track" cx="50" cy="50" r="46"></circle><circle class="download-ring-progress" id="downloadProgressCircle" cx="50" cy="50" r="46"></circle></svg><span class="download-ring-label" id="downloadRingLabel"></span></div>' +
+        '<div class="download-app-meta"><h1>' + esc(a.name) + '</h1><p class="muted">v' + esc(a.version) + ' · ' + esc(a.size) + ' · Android ' + esc(a.minAndroid) + '+</p><p id="downloadStatus" class="download-status">ইনস্টল করার জন্য প্রস্তুত</p></div></div>' +
+        '<div class="download-progress-info"><strong id="downloadPercent">0%</strong><span id="downloadBytes">0 MB</span></div>' +
+        '<div class="download-meter"><span id="downloadMeterFill"></span></div>' +
+        '<button type="button" class="btn download-action" id="downloadAction">Install</button>' +
+        '<p class="muted download-help" id="downloadHelp">Install চাপলে ডাউনলোড শুরু হবে। ডাউনলোড শেষে APK ইনস্টল করার অনুমতি চাইতে পারে।</p>' +
+      '</section>';
+    const action = $('#downloadAction'), status = $('#downloadStatus');
+    const circle = $('#downloadProgressCircle'), percent = $('#downloadPercent');
+    const bytes = $('#downloadBytes'), meter = $('#downloadMeterFill'), ringLabel = $('#downloadRingLabel');
+    const help = $('#downloadHelp');
+    const circumference = 2 * Math.PI * 46;
+    circle.style.strokeDasharray = String(circumference);
+    circle.style.strokeDashoffset = String(circumference);
+    let controller = null, completed = false;
+    const mb = n => (n / 1048576).toFixed(1) + ' MB';
+    function showProgress(loaded, total) {
+      const known = Number.isFinite(total) && total > 0;
+      const p = known ? Math.min(100, Math.floor(loaded / total * 100)) : 0;
+      percent.textContent = known ? p + '%' : '…';
+      bytes.textContent = mb(loaded) + (known ? ' / ' + mb(total) : '');
+      ringLabel.textContent = known ? p + '%' : '↓';
+      circle.style.strokeDashoffset = String(circumference * (1 - p / 100));
+      meter.style.width = known ? p + '%' : '100%';
+      meter.classList.toggle('indeterminate', !known);
+    }
+    async function startDownload() {
+      controller = new AbortController();
+      action.textContent = 'Cancel';
+      action.classList.add('is-cancel');
+      status.textContent = 'ডাউনলোড হচ্ছে…';
+      help.textContent = 'ডাউনলোড চলাকালে Cancel চাপলে বন্ধ হবে।';
+      try {
+        const response = await fetch(safe(a.apk), { signal: controller.signal, cache: 'no-store' });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const total = Number(response.headers.get('content-length')) || 0;
+        if (!response.body || !response.body.getReader) throw new Error('STREAM_UNAVAILABLE');
+        const reader = response.body.getReader(), chunks = [];
+        let loaded = 0;
+        while (true) {
+          const part = await reader.read();
+          if (part.done) break;
+          chunks.push(part.value); loaded += part.value.byteLength;
+          showProgress(loaded, total);
+        }
+        const blob = new Blob(chunks, { type: 'application/vnd.android.package-archive' });
+        const objectUrl = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = objectUrl; link.download = fileName; document.body.appendChild(link); link.click(); link.remove();
+        setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+        completed = true; controller = null;
+        showProgress(loaded, total || loaded);
+        status.textContent = 'ডাউনলোড সম্পন্ন';
+        action.textContent = 'Download complete';
+        action.disabled = true; action.classList.remove('is-cancel');
+        help.textContent = 'এখন ডাউনলোড করা APK ফাইলটি খুলে Install চাপুন।';
+        trackDownload(a);
+      } catch (error) {
+        controller = null;
+        if (error.name === 'AbortError') {
+          status.textContent = 'ডাউনলোড বাতিল করা হয়েছে';
+          action.textContent = 'আবার চেষ্টা করুন';
+          action.classList.remove('is-cancel');
+          help.textContent = 'Install চাপলে আবার ডাউনলোড শুরু হবে।';
+          return;
+        }
+        status.textContent = 'এই APK সার্ভার থেকে সরাসরি অগ্রগতি মাপা যাচ্ছে না';
+        action.textContent = 'সরাসরি APK ডাউনলোড';
+        action.classList.remove('is-cancel');
+        action.onclick = () => { const link=document.createElement('a'); link.href=safe(a.apk); link.target='_blank'; link.rel='noopener'; link.download=fileName; link.click(); trackDownload(a); };
+        help.textContent = 'সার্ভারের CORS/স্ট্রিম অনুমতি না থাকায় MB ও শতাংশ দেখানো সম্ভব হয়নি। সরাসরি ডাউনলোডে ফোনের ডাউনলোড ম্যানেজার ব্যবহার হবে।';
+      }
+    }
+    action.addEventListener('click', () => {
+      if (controller) { controller.abort(); return; }
+      if (!completed && action.textContent === 'Install') startDownload();
+    });
   }
 
   const localGet = (key, fallback) => { try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch (e) { return fallback; } };
@@ -177,6 +253,48 @@
     else if (page === 'download') download();
     else list();
   }
+
+  // In-app navigation for the main store sections: swap content without a document reload.
+  A.navigateStore = async function (href, addHistory = true) {
+    const target = new URL(href, location.href);
+    if (target.origin !== location.origin || !['games.html', 'apps.html', 'categories.html'].includes(target.pathname.split('/').pop())) return false;
+    try {
+      const response = await fetch(target.href, { cache: 'no-cache' });
+      if (!response.ok) return false;
+      const parsed = new DOMParser().parseFromString(await response.text(), 'text/html');
+      const nextMain = parsed.querySelector('#main'), currentMain = $('#main');
+      if (!nextMain || !currentMain) return false;
+      const nextTabs = parsed.querySelector('.store-tabs'), currentTabs = $('.store-tabs');
+      currentMain.replaceWith(nextMain);
+      if (currentTabs && nextTabs) currentTabs.replaceWith(nextTabs);
+      else if (!currentTabs && nextTabs) document.body.insertBefore(nextTabs, nextMain);
+      else if (currentTabs && !nextTabs) currentTabs.remove();
+      page = parsed.body.dataset.page || 'apps';
+      qs = new URLSearchParams(target.search);
+      document.body.dataset.page = page;
+      document.title = parsed.title || 'ARMAN APP STORE';
+      if (I18N && I18N.apply) I18N.apply();
+      A.state.cat = qs.get('cat') || (page === 'games' ? 'Games' : '');
+      A.state.q = qs.get('q') || '';
+      A.state.sort = 'latest';
+      bindList();
+      render();
+      const navPath = target.pathname.split('/').pop();
+      document.querySelectorAll('.play-bottom-nav a').forEach(link => {
+        const u = new URL(link.href, location.href);
+        const p = u.pathname.split('/').pop();
+        const selected = (p === navPath) || (p === 'categories.html' && navPath === 'categories.html' && u.search === target.search);
+        if (selected) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
+      });
+      if (addHistory) history.pushState({ storePage: true }, '', target.pathname + target.search);
+      window.scrollTo(0, 0);
+      document.dispatchEvent(new Event('storepagechange'));
+      return true;
+    } catch (error) { return false; }
+  };
+  window.addEventListener('popstate', event => {
+    if (event.state && event.state.storePage) A.navigateStore(location.href, false);
+  });
 
   async function init() {
     if (!NEED.includes(page)) return;
