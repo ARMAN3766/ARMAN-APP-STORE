@@ -86,6 +86,15 @@
       (a.screenshots && a.screenshots.length ? '<h2>' + T('d_shots') + '</h2><div class="shots">' + a.screenshots.map(s => '<img src="' + esc(s) + '" alt="' + esc(a.name) + '" loading="lazy">').join('') + '</div>' : '') +
       '<h2>' + T('d_desc') + '</h2><p class="long">' + esc(I18N.pick(a.description)) + '</p>' +
       '<h2>' + T('d_new') + '</h2><p class="long">' + esc(I18N.pick(a.changelog)) + '</p>' +
+      '<h2>Version history</h2><div class="version-list">' +
+      (Array.isArray(a.versions) && a.versions.length ? a.versions : [{ version: a.version, date: a.releaseDate, changelog: a.changelog }])
+        .slice().sort((x, y) => cmp(x.date, y.date)).reverse().map(v =>
+          '<article class="version-item"><div class="version-top"><b>Version ' + esc(v.version || '—') + '</b><span class="pill ghost">' + esc(fmt(v.date || '')) + '</span></div>' +
+          '<p class="long">' + esc(I18N.pick(v.changelog || v.notes || '')) + '</p></article>'
+        ).join('') + '</div>' +
+      '<h2>Download security</h2><div class="panel security-panel"><p><b>Download source:</b> ' + esc((() => { try { return new URL(a.apk, location.href).hostname; } catch (e) { return 'Unavailable'; } })()) + '</p>' +
+      '<p class="muted">SHA-256 checksum: ' + (a.sha256 ? esc(a.sha256) : 'Not provided by publisher') + '</p>' +
+      '<p class="muted">Only download APK files from a source you trust. ARMAN APP STORE does not claim an APK is malware-free without an independent scan.</p></div>' +
       '<h2>' + T('d_info') + '</h2><dl class="info">' + row('d_version', esc(a.version)) + row('d_size', esc(a.size)) + row('d_android', esc(a.minAndroid) + '+ ') +
       row('d_dev', esc(a.developer)) + row('d_cat', esc(catName(a.category))) + row('d_released', fmt(a.releaseDate)) + row('d_updated', fmt(a.updateDate)) + row('d_downloads', num(a.downloads).toLocaleString()) + '</dl>' +
       '<h2>' + T('d_related') + '</h2>' + (rel.length ? '<div class="row">' + rel.map(card).join('') + '</div>' : '<p class="muted">' + T('d_none_related') + '</p>');
